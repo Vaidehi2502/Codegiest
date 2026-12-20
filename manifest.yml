@@ -1,0 +1,144 @@
+modules:
+  # Global "Supply Board" page in Jira (Apps menu). UI Kit, native render.
+  jira:globalPage:
+    - key: supply-board-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Supply Board
+
+  # Hourly threshold check. The demo uses the "Run check now" button instead,
+  # so timing is controllable on camera.
+  scheduledTrigger:
+    - key: hourly-threshold-check
+      function: scheduled-check
+      interval: hour
+
+  # Rovo: one agent, one skill, two read-only actions. The actions reuse the
+  # same service code as the UI, so the agent and the board always agree.
+  rovo:agent:
+    - key: supply-board-agent
+      name: Supply Board
+      description: Answers questions about critical supply stock and run-out risk at field sites (synthetic data).
+      prompt: >
+        You help field logistics staff understand stock levels of critical
+        medical supplies at three field sites, using the Supply Board data.
+        The data is synthetic. Answer only from tool results, lead with the
+        direct answer, and never give clinical advice.
+      conversationStarters:
+        - Which sites are at risk of running out in the next 24 hours?
+        - What is the stock status at Hilltop Field Hospital?
+        - Are any resupply requests open?
+      skills:
+        - supply-stock-status
+      actions:
+        - get_stock_status
+        - list_at_risk_sites
+  rovo:skill:
+    - key: supply-stock-status
+      source:
+        dir: skills/supply-stock-status
+      dependencies:
+        tools:
+          - get_stock_status
+          - list_at_risk_sites
+  action:
+    - key: get_stock_status
+      name: Get stock status
+      function: rovo-get-stock-status
+      actionVerb: GET
+      description: >
+        Returns current stock counts, average daily use, projected hours to
+        run-out and status (critical, warning, ok, unknown) for each critical
+        item, for one site or all sites.
+      inputs:
+        site:
+          title: Site
+          type: string
+          required: false
+          description: Site id (for example SITE-B) or part of a site name. Omit for all sites.
+    - key: list_at_risk_sites
+      name: List at-risk sites
+      function: rovo-list-at-risk-sites
+      actionVerb: GET
+      description: >
+        Returns the sites with at least one critical item projected to run out
+        within the given number of hours, with the items and any open
+        resupply request.
+      inputs:
+        hours:
+          title: Hours
+          type: number
+          required: true
+          description: Time window in hours, for example 24.
+
+  # Teamwork Graph (limited): one "resupply brief" document per JSM request,
+  # associated with the request's work item. Sites and items are not graph
+  # object types, so they stay in Forge storage.
+  graph:connector:
+    - key: supply-board-connector
+      name: Supply Board
+      icons:
+        light: resource:connector-icons;supply-light.svg
+        dark: resource:connector-icons;supply-dark.svg
+      objectTypes:
+        - atlassian:document
+      capabilities:
+        replicatesPermissions: false
+        syncFidelity: upsert
+        supportsIncrementalSync: false
+      datasource:
+        onConnectionChange:
+          function: graph-connection-change
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: scheduled-check
+      handler: index.scheduledCheck
+      timeoutSeconds: 120
+    - key: rovo-get-stock-status
+      handler: index.getStockStatus
+    - key: rovo-list-at-risk-sites
+      handler: index.listAtRiskSites
+    - key: graph-connection-change
+      handler: index.onConnectionChange
+
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  - key: connector-icons
+    path: static/icons
+
+permissions:
+  scopes:
+    # Forge Key-Value Storage (@forge/kvs).
+    - storage:app
+    # JSM: list desks/request types, create customer requests.
+    - read:servicedesk-request
+    - write:servicedesk-request
+    # Jira: request status for de-duplication, admin check, fallback create.
+    - read:jira-work
+    - write:jira-work
+    # Teamwork Graph connector writes.
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
+
+app:
+  # Required for rovo:skill from 5 Jan 2027. The tag prefixes skill names
+  # (supply-supply-stock-status); keywords total <= 50 characters.
+  rovo:
+    tag: supply
+    description: Stock run-out projections and resupply status for field sites
+    keywords:
+      - stock
+      - resupply
+      - run-out
+      - field-sites
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/6ef31212-87c2-4d47-a6a9-e1b620deeacb
