@@ -69,4 +69,4 @@ in this file with a new "Last updated" date.
 ## Contact
 
 For questions about this policy, contact the app developer at:
-_[add a contact email before publishing]_.
+vaidehiturkar2502@gmail.com.
