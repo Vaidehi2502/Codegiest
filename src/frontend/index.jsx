@@ -98,7 +98,7 @@ function LogCountForm({ config, onLogged }) {
 
   return (
     <Stack space="space.100">
-      <Heading as="h3">Log a stock count</Heading>
+      <Heading size="medium">Log a stock count</Heading>
       <Inline space="space.200" alignBlock="end" shouldWrap>
         <Box xcss={{ width: '260px' }}>
           <Label labelFor="site">Site</Label>
@@ -169,11 +169,15 @@ function BoardTab({ config }) {
   const [checkResult, setCheckResult] = useState(null);
 
   const refresh = useCallback(async () => {
-    const res = await invoke('getBoard');
-    if (res?.error) setError(res.error);
-    else {
-      setError(null);
-      setBoard(res);
+    try {
+      const res = await invoke('getBoard');
+      if (res?.error) setError(res.error);
+      else {
+        setError(null);
+        setBoard(res);
+      }
+    } catch (err) {
+      setError(`Could not reach the server: ${err?.message || err}`);
     }
   }, []);
 
@@ -183,23 +187,45 @@ function BoardTab({ config }) {
 
   const runCheck = async () => {
     setBusy('check');
-    const res = await invoke('runCheck');
-    setBusy(null);
-    if (res?.error) setError(res.error);
-    else setCheckResult(res);
+    // try/finally so a failed invoke() can never leave the button stuck
+    // in its loading state.
+    try {
+      const res = await invoke('runCheck');
+      if (res?.error) setError(res.error);
+      else setCheckResult(res);
+    } catch (err) {
+      setError(`Could not reach the server: ${err?.message || err}`);
+    } finally {
+      setBusy(null);
+    }
     refresh();
   };
 
   const resetDemo = async () => {
     setBusy('seed');
-    const res = await invoke('resetDemoData');
-    setBusy(null);
-    if (res?.error) setError(res.error);
-    setCheckResult(null);
+    try {
+      const res = await invoke('resetDemoData');
+      if (res?.error) setError(res.error);
+      setCheckResult(null);
+    } catch (err) {
+      setError(`Could not reach the server: ${err?.message || err}`);
+    } finally {
+      setBusy(null);
+    }
     refresh();
   };
 
-  if (!board) return <Spinner label="Loading Supply Board" />;
+  if (!board) {
+    // A transport-level failure on first load leaves `board` null; show the
+    // error instead of spinning forever.
+    return error ? (
+      <SectionMessage appearance="error" title="Something went wrong">
+        <Text>{error}</Text>
+      </SectionMessage>
+    ) : (
+      <Spinner label="Loading Supply Board" />
+    );
+  }
 
   const hasData = board.rows.some((r) => r.count != null);
   const { summary } = board;
@@ -297,20 +323,27 @@ function SettingsTab({ config }) {
 
   useEffect(() => {
     (async () => {
-      const [s, d] = await Promise.all([invoke('getSettings'), invoke('listServiceDesks')]);
-      if (s?.error || d?.error) setMessage({ type: 'error', text: s?.error || d?.error });
-      const settings = s?.settings || {};
-      const deskList = d?.desks || [];
-      setDesks(deskList);
-      setProtocols(settings.protocols || {});
-      setConnection(s?.connection || null);
-      const current = deskList.find((x) => x.id === settings.serviceDeskId);
-      if (current) {
-        setDesk({ label: `${current.projectName} (${current.projectKey})`, value: current.id });
-        const t = (await loadTypes(current.id)).find((x) => x.id === settings.requestTypeId);
-        if (t) setType({ label: t.name, value: t.id, issueTypeId: t.issueTypeId });
+      // try/finally so a transport-level failure shows a message instead of
+      // leaving the settings spinner up forever (finally always sets loaded).
+      try {
+        const [s, d] = await Promise.all([invoke('getSettings'), invoke('listServiceDesks')]);
+        if (s?.error || d?.error) setMessage({ type: 'error', text: s?.error || d?.error });
+        const settings = s?.settings || {};
+        const deskList = d?.desks || [];
+        setDesks(deskList);
+        setProtocols(settings.protocols || {});
+        setConnection(s?.connection || null);
+        const current = deskList.find((x) => x.id === settings.serviceDeskId);
+        if (current) {
+          setDesk({ label: `${current.projectName} (${current.projectKey})`, value: current.id });
+          const t = (await loadTypes(current.id)).find((x) => x.id === settings.requestTypeId);
+          if (t) setType({ label: t.name, value: t.id, issueTypeId: t.issueTypeId });
+        }
+      } catch (err) {
+        setMessage({ type: 'error', text: `Could not reach the server: ${err?.message || err}` });
+      } finally {
+        setLoaded(true);
       }
-      setLoaded(true);
     })();
   }, []);
 
@@ -331,7 +364,7 @@ function SettingsTab({ config }) {
 
   return (
     <Stack space="space.300">
-      <Heading as="h3">Resupply requests (Jira Service Management)</Heading>
+      <Heading size="medium">Resupply requests (Jira Service Management)</Heading>
       <Inline space="space.200" shouldWrap>
         <Box xcss={{ width: '320px' }}>
           <Label labelFor="desk">Service desk</Label>
@@ -360,7 +393,7 @@ function SettingsTab({ config }) {
         </Box>
       </Inline>
 
-      <Heading as="h3">Handling protocol pages (Confluence)</Heading>
+      <Heading size="medium">Handling protocol pages (Confluence)</Heading>
       <Text>Paste the https:// link to each item's handling protocol. It is added to requests and resupply briefs.</Text>
       <Stack space="space.100">
         {config.items.map((item) => (
@@ -376,7 +409,7 @@ function SettingsTab({ config }) {
         ))}
       </Stack>
 
-      <Heading as="h3">Teamwork Graph</Heading>
+      <Heading size="medium">Teamwork Graph</Heading>
       <Text>
         {connection
           ? `Connected (${connection.name || connection.connectionId}). Each new request adds a resupply brief linked to the JSM work item.`
@@ -401,7 +434,11 @@ const App = () => {
   const [config, setConfig] = useState(null);
 
   useEffect(() => {
-    invoke('getConfig').then(setConfig);
+    // A transport-level invoke() failure would otherwise reject silently and
+    // leave the spinner up forever; surface it as a config error instead.
+    invoke('getConfig')
+      .then(setConfig)
+      .catch((err) => setConfig({ error: `Could not reach the server: ${err?.message || err}` }));
   }, []);
 
   if (!config) return <Spinner label="Loading Supply Board" />;
@@ -415,6 +452,7 @@ const App = () => {
 
   return (
     <Stack space="space.200">
+      <Heading size="large">Supply Board</Heading>
       <Text>
         Synthetic demo data only. Stock counts from three field sites, projected run-out, and automatic resupply
         requests.
