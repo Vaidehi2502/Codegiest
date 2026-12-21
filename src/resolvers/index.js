@@ -14,9 +14,19 @@ import { getConnection } from '../graph.js';
 const resolver = new Resolver();
 
 // Wrap a handler so any thrown Error becomes { error } for the UI.
+//
+// We also emit an entry and a success log here. This wrapper sits in front of
+// every resolver the UI can call, so one log line here makes the whole
+// page-load path observable in `forge logs` -- even on the happy path, which
+// otherwise logs nothing. `req.context` carries the invoking module/user, so
+// if the page is reaching the backend at all, these lines will show it.
 const safe = (fn) => async (req) => {
+  const ctx = req && req.context ? req.context : {};
+  console.log('[resolver] invoked', { moduleKey: ctx.moduleKey, accountId: ctx.accountId });
   try {
-    return await fn(req);
+    const result = await fn(req);
+    console.log('[resolver] ok', { moduleKey: ctx.moduleKey });
+    return result;
   } catch (e) {
     console.error(e);
     return { error: e.message || 'Something went wrong.' };
