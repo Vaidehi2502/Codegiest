@@ -452,7 +452,6 @@ const App = () => {
 
   return (
     <Stack space="space.200">
-      <Heading size="large">Supply Board</Heading>
       <Text>
         Synthetic demo data only. Stock counts from three field sites, projected run-out, and automatic resupply
         requests.
