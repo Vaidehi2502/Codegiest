@@ -1,9 +1,7 @@
 # Supply Board — Devpost submission draft
 
-> Draft copy for the Devpost submission. Each `##` section maps to a Devpost field.
-> **Fill-ins** are marked `**[fill in: ...]**` — replace before submitting.
+supply-board
 
-**[fill in: hackathon name + edition, e.g. "Atlassian Codegeist 2026". The repo is named `Codegiest`, so this looks like Atlassian Codegeist — confirm the exact name/year.]**
 
 ---
 
@@ -83,7 +81,7 @@ Everything runs on synthetic, deterministic demo data so the whole flow is repea
 
 - **Repository:** https://github.com/Vaidehi2502/Codegiest
 - **Demo video:** **[fill in: link]**
-- **Live app:** Forge development app installed on a Jira site (not a public URL) — **[fill in: how judges should access, or note it's shown in the demo video]**
+- **Live app:** Forge development app installed on a Jira site (not a public URL) — https://developer.atlassian.com/console/install/6ef31212-87c2-4d47-a6a9-e1b620deeacb?signature=AYABeFLCQcUj2oRpb5JQw6Ewj10AAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBVqEIVraB%2BPAUzb0i5D3x0wAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDNkEAfABQeSTQZqR3QIBEIA7Sg75AA6fNQDR0K8jpNDrGGwkFWc0EYEK%2Ft1vnLy1R7JIZprao9On0W7SVfbYoZRx8Sxj7GBayceC1icAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGPluEMs%2FN%2F8xsjnGQannc0AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMDN8kmII6iEHs%2F55AAgEQgDsGnS6Ie5g4dGIMmOo5WmG43ApAtP1GZOwWuNPfx3M34afXhYEzrI%2FXBSb3bL3yNeU4sKPSkGPth5u%2BVgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWc86Remlh7yjcKMAaTZPbkAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxjMbiofCbZkuwHMnQCARCAO3WoOF7cDDQlrYUJaHjXgaCwGio%2Fs82FuXGuYr8YZbhDFYvT1MPPhKFAqKxVGxhWeMAa6rJdn5ubfr1%2FAgAAAAAMAAAQAAAAAAAAAAAAAAAAANsMwUkjZhGKi1dHtPFGAIf%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLLmDf1On6FvFNCnIgxADX2Vn6Lc7sA3VHYA9Y9YyvxbFWzwIoewXB0A5ztqfbuMjXmxNXDfOEOVZn6P79dZul0U%2BA%3D&product=jira
 
 ---
 
